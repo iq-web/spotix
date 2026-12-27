@@ -29,7 +29,7 @@ const Smart = (() => {
   function find(q, n = 60) {
     const w = words(q).filter(x => !/^(شي|اغنيه|اغاني|اغنيه|اريد|شغل|شغلي|لي|من|في|the|song)$/.test(x)); if (!w.length) return []; if (w.every(x => SAY.some(([r]) => r.test(x) || r.test(x + ' ')))) return Data.cat.filter(t => plain(t.title) === plain(q));
     /* exact words first; slips of the finger are only looked for when that finds nothing */
-    const look = (loose, all) => all.map(({ t, n, title, who }) => { let s = 0, hit = 0; for (const x of w) { const a = fit(x, title, loose), b = fit(x, who, loose), m = Math.max(a * 1.1, b); if (m) hit++; s += m; } return { t, s: hit === w.length ? s / w.length + (n === w.length ? .06 : 0) : hit / w.length > .6 ? s / w.length * .6 : 0 }; })
+    const look = (loose, all) => all.map(({ t, n, title, who }) => { let s = 0, hit = 0; for (const x of w) { const a = fit(x, title, loose), b = fit(x, who, loose), m = Math.max(a * 1.1, b); if (m) hit++; s += m; } return { t, s: hit === w.length ? s / w.length + (n === w.length ? .06 + (w.every((x, i) => title[i] === x) ? .03 : 0) : 0) : hit / w.length > .6 ? s / w.length * .6 : 0 }; })
       .filter(x => x.s > .42).sort((a, b) => b.s - a.s).slice(0, n).map(x => x.t);
     const all = build(), sure = look(false, all); return sure.length ? sure : look(true, all);
   }

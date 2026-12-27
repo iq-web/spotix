@@ -9,7 +9,7 @@ const TV = (() => {
   });
   const make = () => ready ||= load().then(() => new Promise(ok => {
     player = new YT.Player('tv-yt', { width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, origin: location.origin }, events: {
-      onReady: () => ok(player), onError: e => on.fail?.(e.data),
+      onReady: () => ok(player), onError: e => on.fail?.(e.data), onAutoplayBlocked: () => { if (vid && wish) on.stuck?.(); },
       onStateChange: e => { const s = e.data; if (s === 1) { on.wait?.(false); on.playing?.(); } else if (s === 3) on.wait?.(true); else if (s === 0) on.end?.(); else if (s === 2) on.paused?.(); },
     } });
   })).catch(e => { ready = null; throw e; });
@@ -42,7 +42,7 @@ const TV = (() => {
       const same = vid === id; vid = id; const p = await make(); if (vid !== id) return; clearInterval(ramp);
       if (same && p.getPlayerState() > 0) { p.seekTo(at, true); if (wish) p.playVideo(); } else wish ? p.loadVideoById(id, at) : p.cueVideoById(id, at);
       setVol(0); slide(loud(), 500);
-      setTimeout(() => { if (vid === id && wish && [-1, 5].includes(p.getPlayerState())) on.stuck?.(); }, 5000);
+      setTimeout(() => { if (vid === id && wish && p.getPlayerState() === 5) on.stuck?.(); }, 5000); /* -1 is also an ad playing first: no hint then */
     },
     close() { if (box.hidden) return; vid = ''; wish = false; const end = () => { if (vid) return; try { player?.stopVideo(); } catch {} box.hidden = true; mode = ''; document.body.classList.remove('tv-on'); Stage.tv(false); }; player?.getVolume ? slide(0, 260, end) : end(); },
     play() { wish = true; try { player.playVideo(); } catch {} slide(loud(), 300); place(); },
